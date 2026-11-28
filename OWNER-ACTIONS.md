@@ -2,7 +2,7 @@
 
 Only real-world actions are listed. Decisions are made and recorded in each repository's `Docs/`; the earlier long version of this file is in git history (`git log -- OWNER-ACTIONS.md`).
 Row ids point at a module's `Docs/go-live-checklist.md` (**G\*** = verify, **M2-GL-\*** = send-managed, **M3 §n** = send-byo). L = launch day.
-Updated 2026-11-27 (Phase 5). Nothing here blocks code or CI; it blocks going live.
+Updated 2026-11-28 (Phase 7). Nothing here blocks code or CI; it blocks going live.
 
 ## Before go-live
 
@@ -11,6 +11,7 @@ Updated 2026-11-27 (Phase 5). Nothing here blocks code or CI; it blocks going li
 - [ ] Read the real price per check and the rate-limit behaviour from the account, then set `TM_EXTERNAL_RATE_CEILING`, the daily spend cap and the `m1_vendor` platform price (G2.4).
 - [ ] Supabase project: direct (session) connection string for the migrator; remove `public` and `platform` from the exposed API schemas. `coldmail-platform/Docs/install.md`
 - [ ] Supabase Auth, Authentication, URL configuration: the Site URL and the allowed redirect URL are the public address of the app (invite and password-recovery links open the app there); no public sign-up.
+- [ ] Supabase Auth, Multi-factor: TOTP enrolment and verification are ON (every administrator signs in with a code; the admin console refuses a session without one). Keep the service-role key for the platform's invitations only (it lives in the host's secret store).
 - [ ] A real sending account at a real provider, and two recipient addresses you control at different providers (for the smoke test).
 - [ ] A domain name for the public edge and its DNS records (the edge file is built in P8).
 
@@ -19,19 +20,22 @@ Updated 2026-11-27 (Phase 5). Nothing here blocks code or CI; it blocks going li
 - [ ] Recovery drill run on staging with your key, to a completed send.
 - [ ] `PLATFORM_JWKS_URL` or `PLATFORM_JWT_SECRET`, and `PLATFORM_JWT_ISSUER`; `PLATFORM_M1_KEY_SECRET`; the three module URLs and service tokens (`coldmail-platform/Docs/config-reference.md`).
 - [ ] `PLATFORM_UNSUBSCRIBE_SECRET` (at least 32 random bytes) and `PLATFORM_PUBLIC_BASE_URL` (the https address of the edge): without them a send job cannot be confirmed.
-- [ ] The user app: `PLATFORM_WEB_DIR` (the built app, baked into the image at `/srv/web`), `PLATFORM_PUBLIC_SUPABASE_URL` (the public https address of your Supabase Auth) and `PLATFORM_PUBLIC_SUPABASE_ANON_KEY` (the public anon key): the service refuses to start with the first set and either of the others missing.
+- [ ] The user app and its sign-in (Phase 7): `PLATFORM_WEB_DIR` (the built app, baked into the image at `/srv/web`), `PLATFORM_GOTRUE_URL` (where the SERVICE reaches Supabase Auth; the browser no longer talks to it, and `PLATFORM_PUBLIC_SUPABASE_URL` is gone) and `PLATFORM_PUBLIC_SUPABASE_ANON_KEY` (the public anon key, used by the service only): the service refuses to start with the first set and either of the others missing. `PLATFORM_PUBLIC_BASE_URL` must be the https address of the edge (the sign-in cookie and its CSRF check read it).
+- [ ] The admin console: `PLATFORM_GOTRUE_SERVICE_KEY` (invitations), `PLATFORM_M2_ADMIN_TOKEN` (module 2's operator key; `PLATFORM_M3_ADMIN_TOKEN` exists) and, in each of modules 2 and 3, `ADMIN_API_KEY_HASHES` (the console drives their operator routes: without it their screens say the module is not configured). Optional dials with defaults: `PLATFORM_IMPERSONATION_MINUTES` (30), `PLATFORM_ADMIN_MFA_FRESH_SECONDS` (120), `PLATFORM_STUCK_JOB_MINUTES` (30), `PLATFORM_SESSION_MAX_DAYS` (30).
 - [ ] ZeroBounce key in the variable named by `TM_EXTERNAL_ZEROBOUNCE_KEY_ENV`.
 - [ ] KMS key policy: Decrypt for the Control's runtime role only; record who checked it (M2-GL-4, M3 §4).
 
 **Hosts**
 - [ ] A port-25 host for the verifier node, vetted on a refundable trial: V1 to V5, short hostname, egress firewall, IMDSv2, DNS, PTR (G1.1 to G1.8). `coldmail-verify/Docs/install-and-deploy.md`
-- [ ] Production database: apply the platform migrations first, then each module's; run `db/install/preprovision.sql` (step 2) and `db/install/postmodule1.sql` (step 3b) as `postgres`. `coldmail-platform/Docs/install.md`
+- [ ] Production database: apply the platform migrations first, then each module's; run `db/install/preprovision.sql` (step 2) and `db/install/postmodule1.sql` (step 3b: it now also creates the read-only `platform.m1_nodes()` the console shows module 1's nodes through; run it again after upgrading) as `postgres`. `coldmail-platform/Docs/install.md`
 - [ ] Diff the real `public.users` and `public.job_items` against the assumed shape; confirm the advisory-lock bands are unused by the platform (M2-GL-2/3, M3 §2/3).
 - [ ] Real workers provisioned, monitoring and a received test alert, logs with retention (M2-GL-5, M2-GL-10, M3 §5, §10).
 - [ ] Module 3 `smtp_host_allow_cidrs` stays empty in production.
 
 **Signatures**
 - [ ] Sign `coldmail-send-byo/Docs/accepted-risk-master-key.md` (master key without rotation, accepted for V1).
+- [ ] Decide, once, on the module 3 credential break-glass (ADR-0024 of module 3, checklist row 4a): the route exists but is OFF unless module 3's Control is started with `ADMIN_BREAK_GLASS=enabled`. Switching it on lets an operator, with a fresh second factor and a typed reason, read ONE user's plaintext SMTP password once (audited before the reveal). Leave it unset unless you accept that the operator can then read a credential.
+- [ ] First administrator: after `platform-migrate create-first-admin`, sign in once and enrol the authenticator (the screen shows a QR code); a second administrator should be created and enrolled before the first is ever needed for recovery.
 - [ ] Approve the terms and the disclosure wordings (ZeroBounce egress with opt-out, "your sends train our accuracy") when P8 drafts them (G2.6, G3.5).
 
 ## Launch day
