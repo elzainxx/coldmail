@@ -10,6 +10,7 @@ Updated 2026-11-27 (Phase 5). Nothing here blocks code or CI; it blocks going li
 - [ ] ZeroBounce: create the account, sign the DPA, finish the due-diligence list (G2.1, G2.2). `coldmail-verify/Docs/vendor-zerobounce.md`
 - [ ] Read the real price per check and the rate-limit behaviour from the account, then set `TM_EXTERNAL_RATE_CEILING`, the daily spend cap and the `m1_vendor` platform price (G2.4).
 - [ ] Supabase project: direct (session) connection string for the migrator; remove `public` and `platform` from the exposed API schemas. `coldmail-platform/Docs/install.md`
+- [ ] Supabase Auth, Authentication, URL configuration: the Site URL and the allowed redirect URL are the public address of the app (invite and password-recovery links open the app there); no public sign-up.
 - [ ] A real sending account at a real provider, and two recipient addresses you control at different providers (for the smoke test).
 - [ ] A domain name for the public edge and its DNS records (the edge file is built in P8).
 
@@ -18,6 +19,7 @@ Updated 2026-11-27 (Phase 5). Nothing here blocks code or CI; it blocks going li
 - [ ] Recovery drill run on staging with your key, to a completed send.
 - [ ] `PLATFORM_JWKS_URL` or `PLATFORM_JWT_SECRET`, and `PLATFORM_JWT_ISSUER`; `PLATFORM_M1_KEY_SECRET`; the three module URLs and service tokens (`coldmail-platform/Docs/config-reference.md`).
 - [ ] `PLATFORM_UNSUBSCRIBE_SECRET` (at least 32 random bytes) and `PLATFORM_PUBLIC_BASE_URL` (the https address of the edge): without them a send job cannot be confirmed.
+- [ ] The user app: `PLATFORM_WEB_DIR` (the built app, baked into the image at `/srv/web`), `PLATFORM_PUBLIC_SUPABASE_URL` (the public https address of your Supabase Auth) and `PLATFORM_PUBLIC_SUPABASE_ANON_KEY` (the public anon key): the service refuses to start with the first set and either of the others missing.
 - [ ] ZeroBounce key in the variable named by `TM_EXTERNAL_ZEROBOUNCE_KEY_ENV`.
 - [ ] KMS key policy: Decrypt for the Control's runtime role only; record who checked it (M2-GL-4, M3 §4).
 
