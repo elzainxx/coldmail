@@ -35,6 +35,7 @@ The build is complete. What is left is the owner's: accounts, hosts, keys, signa
 - [ ] **A lawyer reviews and approves** [`terms-disclosures-draft.md`](coldmail-platform/Docs/terms-disclosures-draft.md): content monitoring by the operator, the outside vendor and its opt-out, "your sends train our accuracy" (use it only once that feed is on: `future-work.md` FW-3), unsubscribe handling, the customer's responsibility when removing a suppression, the 7-day retention and the backups, acceptable use, and the position on erasure and access requests (FW-1). Decide whether to name the vendor. [48] (G2.6, G3.5)
 - [ ] **Approve the wording that replaces the placeholder lines in the app** (the vendor opt-out setting, the verify preview) and decide where the terms are shown or linked. [49]
 - [ ] **Decide how a customer's acceptance of the terms is obtained and kept** (the platform records none: FW-9). [48]
+- [ ] **The name.** The product is called **Cachet** only as a working name: do the trademark and domain check before a customer sees it. The name is written in one file (`coldmail-platform/web/src/brand/name.ts`, one gate keeps it there), so a rename is one edit and a build. While you are at it, decide whether to darken the form-field border: the palette's `#D6D4CF` is 1.37:1 on white, below the 3:1 that WCAG asks of a control's edge (`Docs/reskin-spec.md`, findings).
 
 ## 4. Real systems: you take part in the smoke tests
 
@@ -48,6 +49,7 @@ The build is complete. What is left is the owner's: accounts, hosts, keys, signa
 ## 5. The go decision
 
 - [ ] **Calendar:** L, L+14, L+21, L+28, the quarterly restore drill, and the end dates of the module certificates (1825 days for the leaves, 3650 for the authorities). [50]
+- [ ] **Re-pin the base images before the first customer** (the operator's job, go-live item 46): three HIGH advisories with fixes were published for the Alpine packages of the pinned bases after the build, so `coldmail-platform/.trivyignore` lists them until 2026-12-31 (and the image scan turns red again that day if nobody has re-resolved the digests and deleted the entries): `coldmail-platform/Docs/security-review.md`, section 7.
 - [ ] **Go or no-go,** and **who is on call for the first week.** Every box above is ticked with evidence, or you have written down why one is not and what it costs; no alert is open. [51]
 - [ ] **Pick the first hand-picked customers;** decide the credits each gets, whether module 3 is enabled for them and for how long; fill in the "who to call" table of the onboarding runbook. [52]
 
